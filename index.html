@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#3a3f44">
+<title>Assinaturas · ComproV</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Assinaturas">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --ink:#2c3035;
+    --ink-soft:#5b626a;
+    --charcoal:#3a3f44;
+    --green:#1D9E75;
+    --green-dark:#157a5a;
+    --green-tint:#e7f4ef;
+    --amber:#c98a00;
+    --amber-tint:#fdf3dc;
+    --red:#cf3d3d;
+    --red-tint:#fbe7e7;
+    --gray:#878f99;
+    --gray-tint:#eef0f2;
+    --bg:#f2f5f4;
+    --surface:#ffffff;
+    --border:#e2e7e6;
+    --border-strong:#cdd4d3;
+    --shadow:0 1px 2px rgba(44,48,53,.06), 0 4px 16px rgba(44,48,53,.05);
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+
+  /* ---------- Modo noturno ---------- */
+  [data-theme="dark"]{
+    --ink:#e7eaed;
+    --ink-soft:#9aa2aa;
+    --charcoal:#202428;
+    --green:#22b083;
+    --green-dark:#34c794;
+    --green-tint:#16322a;
+    --amber:#e2b04a;
+    --amber-tint:#352b12;
+    --red:#ef7a7a;
+    --red-tint:#3a2020;
+    --gray:#7d848c;
+    --gray-tint:#2d3237;
+    --bg:#171a1d;
+    --surface:#23272b;
+    --border:#33393e;
+    --border-strong:#444b51;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+  [data-theme="dark"] .badge.st-emdia{color:#34c794}
+  [data-theme="dark"] .badge.st-cancelado{color:#9aa2aa}
+  [data-theme="dark"] .hist-row .h-icon svg{color:#34c794}
+  [data-theme="dark"] .toast{background:#3a4046}
+  [data-theme="dark"] .card.accent{background:var(--green);border-color:var(--green)}
+  [data-theme="dark"] .card.accent .value{color:#0c1f18}
+  [data-theme="dark"] .card.accent .label,[data-theme="dark"] .card.accent .sub{color:rgba(12,31,24,.7)}
+  [data-theme="dark"] .pay-btn,[data-theme="dark"] .a-pay,[data-theme="dark"] .fab,[data-theme="dark"] .btn-primary{color:#0c1f18}
+  [data-theme="dark"] .fab{box-shadow:0 6px 20px rgba(0,0,0,.5)}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+  /* ---------- Top bar ---------- */
+  header{
+    background:var(--charcoal);
+    color:#fff;
+    padding:14px 18px;
+    padding-top:calc(14px + env(safe-area-inset-top));
+    display:flex;align-items:center;gap:12px;
+    position:sticky;top:0;z-index:20;
+  }
+  .logo{
+    width:34px;height:34px;border-radius:9px;background:var(--green);
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .logo svg{width:20px;height:20px}
+  .brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand b{font-size:15px;font-weight:600;letter-spacing:.2px}
+  .brand span{font-size:11.5px;color:#aeb6bd}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .icon-btn{
+    width:38px;height:38px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(255,255,255,.08);color:#fff;transition:background .15s;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.16)}
+  .icon-btn svg{width:19px;height:19px}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1040px;margin:0 auto;padding:18px 16px 64px}
+
+  /* ---------- Summary cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:15px 16px;box-shadow:var(--shadow);
+  }
+  .card .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);font-weight:600}
+  .card .value{font-size:26px;font-weight:700;margin-top:4px;color:var(--ink);letter-spacing:-.5px}
+  .card .sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .card.accent{background:var(--green);border-color:var(--green)}
+  .card.accent .label,.card.accent .sub{color:rgba(255,255,255,.82)}
+  .card.accent .value{color:#fff}
+  .card.warn .value{color:var(--red)}
+
+  .plan-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .plan-mini span{font-size:11px;background:var(--gray-tint);border-radius:6px;padding:2px 7px;color:var(--ink-soft);font-weight:500}
+
+  /* ---------- Section headers ---------- */
+  .sec-head{display:flex;align-items:center;gap:10px;margin:22px 2px 12px}
+  .sec-head h2{font-size:15px;font-weight:600;color:var(--ink)}
+  .sec-head .count{font-size:12px;background:var(--gray-tint);color:var(--ink-soft);border-radius:20px;padding:1px 9px;font-weight:600}
+  .sec-head .spacer{flex:1}
+
+  /* ---------- Alerts ---------- */
+  .alerts{display:flex;flex-direction:column;gap:8px}
+  .alert{
+    display:flex;align-items:center;gap:12px;background:var(--surface);
+    border:1px solid var(--border);border-left:4px solid var(--amber);
+    border-radius:10px;padding:11px 14px;box-shadow:var(--shadow);
+  }
+  .alert.overdue{border-left-color:var(--red)}
+  .alert .a-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+  .alert.overdue .a-dot{background:var(--red)}
+  .alert .a-name{font-weight:600;font-size:14px}
+  .alert .a-meta{font-size:12.5px;color:var(--ink-soft)}
+  .alert .a-when{margin-left:auto;text-align:right;font-size:12.5px;font-weight:600}
+  .alert.overdue .a-when{color:var(--red)}
+  .alert:not(.overdue) .a-when{color:var(--amber)}
+  .alert .a-pay{
+    margin-left:8px;flex:0 0 auto;background:var(--green);color:#fff;font-size:12.5px;font-weight:600;
+    border-radius:8px;padding:7px 11px;white-space:nowrap;transition:background .15s;
+  }
+  .alert .a-pay:hover{background:var(--green-dark)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .search{
+    flex:1;min-width:160px;display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--border);border-radius:10px;padding:0 12px;height:42px;
+  }
+  .search svg{width:17px;height:17px;color:var(--ink-soft);flex:0 0 auto}
+  .search input{border:none;outline:none;flex:1;font-size:14px;background:transparent;color:var(--ink)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);
+    color:var(--ink-soft);border-radius:20px;padding:8px 13px;transition:all .15s;
+  }
+  .chip.active{background:var(--charcoal);color:#fff;border-color:var(--charcoal)}
+
+  /* ---------- Client list ---------- */
+  .list{display:flex;flex-direction:column;gap:9px}
+  .client{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .client-main{display:flex;align-items:center;gap:13px;padding:13px 15px}
+  .stat-bar{width:4px;align-self:stretch;border-radius:4px;flex:0 0 auto;margin:-13px 0 -13px -15px}
+  .stat-bar.emdia{background:var(--green)}
+  .stat-bar.vencendo{background:var(--amber)}
+  .stat-bar.atrasado{background:var(--red)}
+  .stat-bar.cancelado{background:var(--gray)}
+  .c-info{min-width:0;flex:1}
+  .c-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .c-name{font-weight:600;font-size:15px;color:var(--ink)}
+  .badge{font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .badge.plan{background:var(--gray-tint);color:var(--ink-soft)}
+  .badge.st-emdia{background:var(--green-tint);color:var(--green-dark)}
+  .badge.st-vencendo{background:var(--amber-tint);color:var(--amber)}
+  .badge.st-atrasado{background:var(--red-tint);color:var(--red)}
+  .badge.st-cancelado{background:var(--gray-tint);color:var(--gray)}
+  .c-sub{font-size:12.5px;color:var(--ink-soft);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+  .c-sub b{color:var(--ink);font-weight:600}
+  .c-right{text-align:right;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+  .c-value{font-weight:700;font-size:15px;color:var(--ink)}
+  .pay-btn{
+    background:var(--green);color:#fff;font-size:12.5px;font-weight:600;border-radius:8px;
+    padding:7px 12px;display:flex;align-items:center;gap:5px;transition:background .15s;white-space:nowrap;
+  }
+  .pay-btn:hover{background:var(--green-dark)}
+  .pay-btn svg{width:14px;height:14px}
+  .pay-btn.done{background:var(--gray-tint);color:var(--ink-soft)}
+  .pay-btn.done:hover{background:var(--border)}
+  .client-foot{
+    display:flex;border-top:1px solid var(--border);
+  }
+  .client-foot button{
+    flex:1;padding:10px;font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;gap:6px;transition:background .12s;
+  }
+  .client-foot button:hover{background:var(--bg)}
+  .client-foot button+button{border-left:1px solid var(--border)}
+  .client-foot svg{width:14px;height:14px}
+
+  .empty{text-align:center;padding:48px 20px;color:var(--ink-soft)}
+  .empty svg{width:46px;height:46px;color:var(--border-strong);margin-bottom:12px}
+  .empty p{font-size:14px}
+
+  /* ---------- FAB ---------- */
+  .fab{
+    position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;
+    background:var(--green);color:#fff;border-radius:50px;height:52px;padding:0 20px;
+    display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;
+    box-shadow:0 6px 20px rgba(29,158,117,.4);transition:transform .15s,background .15s;
+  }
+  .fab:hover{background:var(--green-dark);transform:translateY(-1px)}
+  .fab svg{width:20px;height:20px}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(28,32,36,.5);z-index:40;
+    display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--surface);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;
+    border-radius:18px 18px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25);
+    animation:slideUp .22s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .modal-head{
+    position:sticky;top:0;background:var(--surface);display:flex;align-items:center;
+    padding:16px 18px;border-bottom:1px solid var(--border);z-index:2;
+  }
+  .modal-head h3{font-size:16px;font-weight:600}
+  .modal-head .close{margin-left:auto;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink-soft)}
+  .modal-head .close:hover{background:var(--bg)}
+  .modal-body{padding:18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+  .field input,.field select{
+    width:100%;border:1px solid var(--border-strong);border-radius:10px;padding:11px 12px;
+    font-size:14.5px;font-family:inherit;color:var(--ink);background:var(--surface);outline:none;transition:border .15s;
+  }
+  .field input:focus,.field select:focus{border-color:var(--green)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+  .modal-foot{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--surface)}
+  .btn{flex:1;border-radius:10px;padding:12px;font-size:14.5px;font-weight:600;transition:all .15s}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:var(--green-dark)}
+  .btn-ghost{background:var(--bg);color:var(--ink)}
+  .btn-ghost:hover{background:var(--border)}
+  .btn-danger{background:var(--red-tint);color:var(--red)}
+  .btn-danger:hover{background:#f6d6d6}
+
+  /* ---------- Detail view ---------- */
+  .detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .meta-item{background:var(--bg);border-radius:10px;padding:11px 13px}
+  .meta-item .k{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:600}
+  .meta-item .v{font-size:14.5px;font-weight:600;margin-top:3px;color:var(--ink)}
+  .meta-item.full{grid-column:1/-1}
+  .wa-link{color:var(--green-dark);text-decoration:none}
+  .hist-title{font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+  .hist{display:flex;flex-direction:column;gap:7px}
+  .hist-row{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:9px;padding:10px 12px}
+  .hist-row .h-icon{width:28px;height:28px;border-radius:7px;background:var(--green-tint);display:grid;place-items:center;flex:0 0 auto}
+  .hist-row .h-icon svg{width:15px;height:15px;color:var(--green-dark)}
+  .hist-row .h-date{font-size:13.5px;font-weight:600}
+  .hist-row .h-amt{margin-left:auto;font-weight:700;font-size:14px}
+  .hist-row .h-del{color:var(--gray);padding:4px}
+  .hist-empty{font-size:13px;color:var(--ink-soft);text-align:center;padding:18px}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);
+    background:var(--charcoal);color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:500;
+    z-index:60;opacity:0;pointer-events:none;transition:all .25s;box-shadow:0 6px 24px rgba(0,0,0,.3);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:560px){
+    .c-sub{flex-direction:column;gap:2px}
+    .detail-meta{grid-template-columns:1fr}
+    .fab span{display:none}
+    .fab{padding:0;width:54px;height:54px;justify-content:center;border-radius:50%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 100 100" fill="none"><path d="M30 52l13 13 27-30" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="brand">
+    <b>Assinaturas</b>
+    <span>Controle de clientes · ComproV</span>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnTheme" title="Alternar modo noturno">
+      <svg id="iconTheme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+    <button class="icon-btn" id="btnExport" title="Exportar backup (JSON)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <button class="icon-btn" id="btnImport" title="Importar backup (JSON)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </button>
+    <input type="file" id="fileImport" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="cards"></section>
+
+  <div id="alertsBlock" hidden>
+    <div class="sec-head">
+      <h2>Precisam de atenção</h2>
+      <span class="count" id="alertCount">0</span>
+    </div>
+    <div class="alerts" id="alerts"></div>
+  </div>
+
+  <div class="sec-head">
+    <h2>Clientes</h2>
+    <span class="count" id="clientCount">0</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Buscar loja ou contato…">
+    </div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-f="todos">Todos</button>
+      <button class="chip" data-f="Ativo">Em dia</button>
+      <button class="chip" data-f="Atrasado">Atrasados</button>
+      <button class="chip" data-f="Cancelado">Cancelados</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<button class="fab" id="btnNew">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <span>Novo cliente</span>
+</button>
+
+<!-- Form modal -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="formTitle">Novo cliente</h3>
+      <button class="close" data-close="formOverlay">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f_id">
+      <div class="field">
+        <label for="f_store">Nome da loja *</label>
+        <input type="text" id="f_store" placeholder="Ex: Moda Bella">
+      </div>
+      <div class="field">
+        <label for="f_contact">Responsável / contato</label>
+        <input type="text" id="f_contact" placeholder="Ex: João Silva">
+      </div>
+      <div class="field">
+        <label for="f_phone">WhatsApp</label>
+        <input type="tel" id="f_phone" placeholder="Ex: 81 99999-9999">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f_plan">Plano *</label>
+          <select id="f_plan">
+            <option>Básico</option>
+            <option>Intermediário</option>
+            <option>Avançado</option>
+            <option>Enterprise / A consultar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f_value">Valor mensal (R$) *</label>
+          <input type="number" id="f_value" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f_first">1ª assinatura *</label>
+          <input type="date" id="f_first">
+        </div>
+        <div class="field">
+          <label for="f_day">Dia do ciclo *</label>
+          <input type="number" id="f_day" inputmode="numeric" min="1" max="31" placeholder="12">
+          <div class="hint">Dia do mês em que a cobrança reseta.</div>
+        </div>
+      </div>
+      <div class="field" id="statusField">
+        <label for="f_status">Status</label>
+        <select id="f_status">
+          <option value="Ativo">Ativo (recalculado pelas datas)</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+        <div class="hint">Em dia / atrasado é definido automaticamente pelo vencimento. Use “Cancelado” para encerrar a assinatura.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="btnDelete" hidden>Excluir</button>
+      <button class="btn btn-ghost" data-close="formOverlay">Cancelar</button>
+      <button class="btn btn-primary" id="btnSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail modal -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="detailTitle">Cliente</h3>
+      <button class="close" data-close="detailOverlay">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ComproV · Painel de Assinaturas  (uso interno)
+   Dados 100% locais no navegador (localStorage) + backup JSON
+   ============================================================ */
+const KEY = 'comprov_assinaturas_v1';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+let clients = [];
+let filter = 'todos';
+let searchTerm = '';
+
+/* ---------- Persistência ---------- */
+function load(){
+  try{ clients = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ clients = []; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(clients)); }
+  catch(e){ toast('Não foi possível salvar localmente.'); }
+}
+
+/* ---------- Datas ---------- */
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function toISO(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmt(d){ return d.toLocaleDateString('pt-BR'); }
+function today(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+// Próximo dia de cobrança no mês seguinte ao da data fornecida (com clamp p/ meses curtos)
+function nextBilling(date, day){
+  let y=date.getFullYear(), m=date.getMonth()+1;
+  if(m>11){ m-=12; y++; }
+  const dim=new Date(y,m+1,0).getDate();
+  return new Date(y,m,Math.min(day,dim));
+}
+
+/* ---------- Lógica de status ---------- */
+function refreshStatuses(){
+  const t=today();
+  clients.forEach(c=>{
+    if(c.status==='Cancelado') return;
+    c.status = (t > parseDate(c.nextDue)) ? 'Atrasado' : 'Ativo';
+  });
+}
+function health(c){
+  if(c.status==='Cancelado') return {key:'cancelado', label:'Cancelado', days:null};
+  const days = daysBetween(today(), parseDate(c.nextDue));
+  if(days < 0)  return {key:'atrasado', label:'Atrasado', days};
+  if(days <= 3) return {key:'vencendo', label:'Vence em breve', days};
+  return {key:'emdia', label:'Em dia', days};
+}
+function dueText(days){
+  if(days===null) return '';
+  if(days<0)  return 'Vencido há '+Math.abs(days)+(Math.abs(days)===1?' dia':' dias');
+  if(days===0) return 'Vence hoje';
+  if(days===1) return 'Vence amanhã';
+  return 'Vence em '+days+' dias';
+}
+function money(n){ return 'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+/* ---------- Render: resumo financeiro ---------- */
+function renderCards(){
+  const active = clients.filter(c=>c.status!=='Cancelado');
+  const mrr = active.reduce((s,c)=>s+Number(c.monthlyValue||0),0);
+  const overdue = clients.filter(c=>c.status==='Atrasado');
+  const atRisk = overdue.reduce((s,c)=>s+Number(c.monthlyValue||0),0);
+  const plans = {'Básico':0,'Intermediário':0,'Avançado':0,'Enterprise / A consultar':0};
+  active.forEach(c=>{ if(plans[c.plan]!==undefined) plans[c.plan]++; });
+  const planShort = {'Básico':'Básico','Intermediário':'Interm.','Avançado':'Avanç.','Enterprise / A consultar':'Enterp.'};
+
+  document.getElementById('cards').innerHTML = `
+    <div class="card accent">
+      <div class="label">Receita recorrente</div>
+      <div class="value num">${money(mrr)}</div>
+      <div class="sub">${active.length} assinatura${active.length!==1?'s':''} ativa${active.length!==1?'s':''}</div>
+    </div>
+    <div class="card ${overdue.length?'warn':''}">
+      <div class="label">Atrasados</div>
+      <div class="value num">${overdue.length}</div>
+      <div class="sub">${atRisk>0?money(atRisk)+' em risco':'Tudo em dia'}</div>
+    </div>
+    <div class="card">
+      <div class="label">Por plano</div>
+      <div class="plan-mini">
+        ${Object.keys(plans).map(p=>`<span>${planShort[p]}: ${plans[p]}</span>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- Render: alertas ---------- */
+function renderAlerts(){
+  const list = clients
+    .map(c=>({c, h:health(c)}))
+    .filter(x=>x.h.key==='vencendo' || x.h.key==='atrasado')
+    .sort((a,b)=>a.h.days-b.h.days);
+  const block=document.getElementById('alertsBlock');
+  if(!list.length){ block.hidden=true; return; }
+  block.hidden=false;
+  document.getElementById('alertCount').textContent=list.length;
+  document.getElementById('alerts').innerHTML = list.map(({c,h})=>`
+    <div class="alert ${h.key==='atrasado'?'overdue':''}">
+      <span class="a-dot"></span>
+      <div>
+        <div class="a-name">${esc(c.storeName)}</div>
+        <div class="a-meta">${c.plan} · ${money(c.monthlyValue)}</div>
+      </div>
+      <div class="a-when">${dueText(h.days)}<br><span style="font-weight:500;color:var(--ink-soft)">${fmt(parseDate(c.nextDue))}</span></div>
+      <button class="a-pay" onclick="confirmPayment('${c.id}')">Confirmar</button>
+    </div>`).join('');
+}
+
+/* ---------- Render: lista de clientes ---------- */
+function renderList(){
+  let view = clients.slice();
+  if(filter==='Ativo')      view=view.filter(c=>c.status==='Ativo');
+  else if(filter==='Atrasado') view=view.filter(c=>c.status==='Atrasado');
+  else if(filter==='Cancelado')view=view.filter(c=>c.status==='Cancelado');
+  if(searchTerm){
+    const q=searchTerm.toLowerCase();
+    view=view.filter(c=>(c.storeName||'').toLowerCase().includes(q)||(c.contactName||'').toLowerCase().includes(q));
+  }
+  // ordena: atrasados, depois por dias p/ vencer; cancelados por último
+  view.sort((a,b)=>{
+    const ha=health(a),hb=health(b);
+    const rank={atrasado:0,vencendo:1,emdia:2,cancelado:3};
+    if(rank[ha.key]!==rank[hb.key]) return rank[ha.key]-rank[hb.key];
+    return (ha.days??1e9)-(hb.days??1e9);
+  });
+
+  document.getElementById('clientCount').textContent=clients.length;
+  const el=document.getElementById('list');
+
+  if(!clients.length){
+    el.innerHTML=`<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      <p>Nenhum cliente ainda.<br>Toque em “Novo cliente” para começar.</p></div>`;
+    return;
+  }
+  if(!view.length){
+    el.innerHTML=`<div class="empty"><p>Nenhum cliente nesse filtro.</p></div>`;
+    return;
+  }
+
+  el.innerHTML=view.map(c=>{
+    const h=health(c);
+    const stClass='st-'+h.key;
+    const paidThisCycle = isPaidThisCycle(c);
+    return `
+    <div class="client">
+      <div class="client-main">
+        <span class="stat-bar ${h.key}"></span>
+        <div class="c-info">
+          <div class="c-top">
+            <span class="c-name">${esc(c.storeName)}</span>
+            <span class="badge plan">${shortPlan(c.plan)}</span>
+            <span class="badge ${stClass}">${h.label}</span>
+          </div>
+          <div class="c-sub">
+            ${c.status!=='Cancelado'?`<span>${dueText(h.days)} · <b>${fmt(parseDate(c.nextDue))}</b></span>`:`<span>Assinatura encerrada</span>`}
+            ${c.contactName?`<span>${esc(c.contactName)}</span>`:''}
+          </div>
+        </div>
+        <div class="c-right">
+          <span class="c-value num">${money(c.monthlyValue)}</span>
+          ${c.status!=='Cancelado'?`
+            <button class="pay-btn ${paidThisCycle?'done':''}" onclick="confirmPayment('${c.id}')">
+              ${CHECK_SVG} ${paidThisCycle?'Pago':'Confirmar'}
+            </button>`:''}
+        </div>
+      </div>
+      <div class="client-foot">
+        <button onclick="openDetail('${c.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Detalhes
+        </button>
+        <button onclick="openForm('${c.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Editar
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function shortPlan(p){ return p==='Enterprise / A consultar'?'Enterprise':p; }
+
+// "Pago neste ciclo" = existe pagamento cujo registro caia dentro do ciclo atual
+function isPaidThisCycle(c){
+  if(!c.payments || !c.payments.length) return false;
+  const due=parseDate(c.nextDue);
+  // início do ciclo atual = um mês antes do vencimento (aprox)
+  const cycleStart=new Date(due); cycleStart.setMonth(cycleStart.getMonth()-1);
+  return c.payments.some(p=>{ const d=parseDate(p.date); return d>=cycleStart && d<=due; });
+}
+
+/* ---------- Ações ---------- */
+function confirmPayment(id){
+  const c=clients.find(x=>x.id===id); if(!c) return;
+  c.payments=c.payments||[];
+  c.payments.push({date:toISO(today()), amount:Number(c.monthlyValue||0)});
+  // avança vencimento em 1 ciclo a partir da data atual de vencimento
+  c.nextDue=toISO(nextBilling(parseDate(c.nextDue), c.billingDay));
+  c.status='Ativo';
+  save(); renderAll();
+  toast('Pagamento de '+c.storeName+' confirmado ✓');
+}
+
+function deletePayment(id, idx){
+  const c=clients.find(x=>x.id===id); if(!c) return;
+  if(!confirm('Remover este pagamento e voltar o vencimento um mês?')) return;
+  c.payments.splice(idx,1);
+  // recua o vencimento um ciclo (desfaz)
+  const prev=new Date(parseDate(c.nextDue)); prev.setMonth(prev.getMonth()-1);
+  c.nextDue=toISO(nextBilling(prev, c.billingDay));
+  // garante consistência com clamp
+  c.nextDue=toISO(prevBilling(parseDate(c.nextDue), c.billingDay));
+  refreshStatuses(); save(); openDetail(id); renderAll();
+}
+function prevBilling(date, day){
+  // dia de cobrança do mês ANTERIOR (usado só para correção fina)
+  let y=date.getFullYear(), m=date.getMonth();
+  const dim=new Date(y,m+1,0).getDate();
+  return new Date(y,m,Math.min(day,dim));
+}
+
+/* ---------- Formulário ---------- */
+function openForm(id){
+  const isEdit=!!id;
+  document.getElementById('formTitle').textContent=isEdit?'Editar cliente':'Novo cliente';
+  document.getElementById('btnDelete').hidden=!isEdit;
+  document.getElementById('f_id').value=id||'';
+  if(isEdit){
+    const c=clients.find(x=>x.id===id);
+    f('f_store',c.storeName); f('f_contact',c.contactName); f('f_phone',c.phone);
+    f('f_plan',c.plan); f('f_value',c.monthlyValue); f('f_first',c.firstDate);
+    f('f_day',c.billingDay); f('f_status',c.status==='Cancelado'?'Cancelado':'Ativo');
+  }else{
+    ['f_store','f_contact','f_phone','f_value','f_day'].forEach(k=>f(k,''));
+    f('f_plan','Básico'); f('f_first',toISO(today())); f('f_status','Ativo');
+  }
+  open('formOverlay');
+}
+function f(id,v){ document.getElementById(id).value=v??''; }
+function g(id){ return document.getElementById(id).value.trim(); }
+
+function saveClient(){
+  const store=g('f_store'), value=g('f_value'), first=g('f_first'), day=parseInt(g('f_day'),10);
+  if(!store){ toast('Informe o nome da loja.'); return; }
+  if(value===''||isNaN(Number(value))){ toast('Informe o valor mensal.'); return; }
+  if(!first){ toast('Informe a data da 1ª assinatura.'); return; }
+  if(!day||day<1||day>31){ toast('Dia do ciclo deve ser entre 1 e 31.'); return; }
+
+  const id=g('f_id');
+  const statusChoice=g('f_status');
+  if(id){
+    const c=clients.find(x=>x.id===id);
+    const dayChanged=c.billingDay!==day, firstChanged=c.firstDate!==first;
+    c.storeName=store; c.contactName=g('f_contact'); c.phone=g('f_phone');
+    c.plan=g('f_plan'); c.monthlyValue=Number(value); c.firstDate=first; c.billingDay=day;
+    c.status=statusChoice;
+    // se mudou o dia/início, recalcula o vencimento a partir do início + dia
+    if(dayChanged||firstChanged){
+      c.nextDue=toISO(nextBilling(parseDate(first), day));
+    }
+    toast('Cliente atualizado ✓');
+  }else{
+    const c={
+      id:'c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      storeName:store, contactName:g('f_contact'), phone:g('f_phone'),
+      plan:g('f_plan'), monthlyValue:Number(value),
+      firstDate:first, billingDay:day,
+      nextDue:toISO(nextBilling(parseDate(first), day)),
+      status:statusChoice, payments:[],
+      createdAt:toISO(today())
+    };
+    clients.push(c);
+    toast('Cliente cadastrado ✓');
+  }
+  refreshStatuses(); save(); close('formOverlay'); renderAll();
+}
+
+function deleteClient(){
+  const id=g('f_id'); const c=clients.find(x=>x.id===id);
+  if(!c) return;
+  if(!confirm('Excluir "'+c.storeName+'" e todo o histórico? Isso não pode ser desfeito.')) return;
+  clients=clients.filter(x=>x.id!==id);
+  save(); close('formOverlay'); renderAll();
+  toast('Cliente excluído.');
+}
+
+/* ---------- Detalhes ---------- */
+function openDetail(id){
+  const c=clients.find(x=>x.id===id); if(!c) return;
+  const h=health(c);
+  document.getElementById('detailTitle').textContent=c.storeName;
+  const wa=(c.phone||'').replace(/\D/g,'');
+  const total=(c.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+  document.getElementById('detailBody').innerHTML=`
+    <div class="detail-meta">
+      <div class="meta-item"><div class="k">Plano</div><div class="v">${esc(c.plan)}</div></div>
+      <div class="meta-item"><div class="k">Valor mensal</div><div class="v num">${money(c.monthlyValue)}</div></div>
+      <div class="meta-item"><div class="k">Status</div><div class="v">${h.label}${h.days!==null?' · '+dueText(h.days):''}</div></div>
+      <div class="meta-item"><div class="k">Próx. vencimento</div><div class="v num">${fmt(parseDate(c.nextDue))}</div></div>
+      <div class="meta-item"><div class="k">Dia do ciclo</div><div class="v num">Dia ${c.billingDay}</div></div>
+      <div class="meta-item"><div class="k">1ª assinatura</div><div class="v num">${fmt(parseDate(c.firstDate))}</div></div>
+      ${c.contactName?`<div class="meta-item"><div class="k">Contato</div><div class="v">${esc(c.contactName)}</div></div>`:''}
+      ${c.phone?`<div class="meta-item"><div class="k">WhatsApp</div><div class="v"><a class="wa-link" href="https://wa.me/55${wa}" target="_blank" rel="noopener">${esc(c.phone)}</a></div></div>`:''}
+    </div>
+    ${c.status!=='Cancelado'?`<button class="btn btn-primary" style="width:100%;margin-bottom:18px" onclick="confirmPayment('${c.id}');openDetail('${c.id}')">Confirmar pagamento deste mês</button>`:''}
+    <div class="hist-title">Histórico de pagamentos · ${money(total)} no total</div>
+    <div class="hist">
+      ${(c.payments&&c.payments.length)
+        ? c.payments.slice().reverse().map((p,i)=>{
+            const realIdx=c.payments.length-1-i;
+            return `<div class="hist-row">
+              <span class="h-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span class="h-date num">${fmt(parseDate(p.date))}</span>
+              <span class="h-amt num">${money(p.amount)}</span>
+              <button class="h-del" title="Remover" onclick="deletePayment('${c.id}',${realIdx})">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>`;
+          }).join('')
+        : '<div class="hist-empty">Nenhum pagamento registrado ainda.</div>'}
+    </div>`;
+  open('detailOverlay');
+}
+
+/* ---------- Backup ---------- */
+function exportData(){
+  if(!clients.length){ toast('Não há dados para exportar.'); return; }
+  const blob=new Blob([JSON.stringify({app:'comprov-assinaturas',version:1,exportedAt:new Date().toISOString(),clients},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='assinaturas-backup-'+toISO(today())+'.json';
+  a.click(); URL.revokeObjectURL(url);
+  toast('Backup exportado ✓');
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      const arr=Array.isArray(data)?data:data.clients;
+      if(!Array.isArray(arr)) throw new Error('formato');
+      if(clients.length && !confirm('Isso vai substituir os '+clients.length+' cliente(s) atuais pelos do arquivo. Continuar?')) return;
+      clients=arr.map(c=>({payments:[],...c}));
+      refreshStatuses(); save(); renderAll();
+      toast('Backup importado: '+clients.length+' cliente(s) ✓');
+    }catch(err){ toast('Arquivo inválido.'); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Util ---------- */
+function esc(s){ return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function open(id){ document.getElementById(id).classList.add('open'); }
+function close(id){ document.getElementById(id).classList.remove('open'); }
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function renderAll(){ refreshStatuses(); renderCards(); renderAlerts(); renderList(); }
+
+/* ---------- Eventos ---------- */
+document.getElementById('btnNew').onclick=()=>openForm();
+document.getElementById('btnSave').onclick=saveClient;
+document.getElementById('btnDelete').onclick=deleteClient;
+document.getElementById('btnExport').onclick=exportData;
+document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange=e=>{ if(e.target.files[0]) importData(e.target.files[0]); e.target.value=''; };
+document.getElementById('search').oninput=e=>{ searchTerm=e.target.value; renderList(); };
+document.querySelectorAll('#filters .chip').forEach(ch=>{
+  ch.onclick=()=>{
+    document.querySelectorAll('#filters .chip').forEach(x=>x.classList.remove('active'));
+    ch.classList.add('active'); filter=ch.dataset.f; renderList();
+  };
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
+document.querySelectorAll('.overlay').forEach(o=>o.onclick=e=>{ if(e.target===o) close(o.id); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open')); });
+
+/* ---------- Service Worker (offline + instalação) ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+/* ---------- Modo noturno ---------- */
+const THEME_KEY='comprov_assinaturas_theme';
+const MOON='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  document.getElementById('iconTheme').innerHTML = mode==='dark'?SUN:MOON;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', mode==='dark'?'#202428':'#3a3f44');
+}
+function initTheme(){
+  let saved=localStorage.getItem(THEME_KEY);
+  if(!saved) saved=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  applyTheme(saved);
+}
+document.getElementById('btnTheme').onclick=()=>{
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  localStorage.setItem(THEME_KEY,next); applyTheme(next);
+};
+
+/* ---------- Início ---------- */
+initTheme();
+load(); renderAll();
+</script>
+</body>
+</html>
