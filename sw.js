@@ -2,7 +2,7 @@
    Cache simples para funcionamento offline.
    Ao publicar uma nova versão do app, troque o número do CACHE
    (ex: v1 -> v2) para forçar a atualização nos celulares. */
-const CACHE = 'assinaturas-v1';
+const CACHE = 'assinaturas-v2';
 const ASSETS = [
   './',
   './index.html',
